@@ -1,0 +1,57 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id          String              @id @default(cuid())
+  email       String              @unique
+  name        String?
+  password    String?
+  interests   Interest[]
+  schedule    Schedule?
+  newsletters NewsletterEdition[]
+  createdAt   DateTime            @default(now())
+}
+
+model Interest {
+  id        String   @id @default(cuid())
+  label     String
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model Schedule {
+  id        String  @id @default(cuid())
+  userId    String  @unique
+  user      User    @relation(fields: [userId], references: [id])
+  cadence   String  @default("daily")
+  hour      Int     @default(8)
+  dayOfWeek Int?
+  enabled   Boolean @default(true)
+}
+
+model NewsletterEdition {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id])
+  articles  Article[]
+  summary   String
+  createdAt DateTime  @default(now())
+}
+
+model Article {
+  id          String            @id @default(cuid())
+  editionId   String
+  edition     NewsletterEdition @relation(fields: [editionId], references: [id])
+  title       String
+  url         String
+  source      String
+  interest    String
+  summary     String
+  publishedAt String
+}
